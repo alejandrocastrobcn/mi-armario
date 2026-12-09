@@ -21,6 +21,7 @@ export function useRoute() {
   useEffect(() => {
     const on = () => setR(parse());
     addEventListener('hashchange', on);
+    if (parse().key !== r.key) on(); // por si cambió antes de suscribirse
     return () => removeEventListener('hashchange', on);
   }, []);
   return r;

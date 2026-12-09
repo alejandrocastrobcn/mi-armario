@@ -58,6 +58,19 @@ export function prettyDay(key, { weekday = true } = {}) {
   const base = `${d.getDate()} de ${MONTHS[d.getMonth()]}`;
   return weekday ? `${WEEKDAYS[d.getDay()]}, ${base}` : base;
 }
+// "Hoy", "Ayer" o "9 dic."
+export function shortDay(key) {
+  const today = dayKey(new Date());
+  const n = daysBetween(key, today);
+  if (n === 0) return 'Hoy';
+  if (n === 1) return 'Ayer';
+  const d = parseDay(key);
+  const y = d.getFullYear() !== new Date().getFullYear() ? ` ${String(d.getFullYear()).slice(2)}` : '';
+  return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}.${y}`;
+}
+export const cap = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
 export function daysBetween(aKey, bKey) {
   return Math.round((parseDay(bKey) - parseDay(aKey)) / 86400000);
 }

@@ -13,13 +13,17 @@ const state = {
   settings: {},
 };
 const listeners = new Set();
-const emit = () => { for (const l of listeners) l(); };
+let version = 0;
+const emit = () => { version++; for (const l of listeners) l(); };
 
 export function useStore() {
   const [, set] = useState(0);
+  const seen = version; // versión con la que se ha pintado
   useEffect(() => {
     const l = () => set((n) => n + 1);
     listeners.add(l);
+    // si el estado cambió entre el pintado y la suscripción (p. ej. al arrancar), repintar
+    if (version !== seen) l();
     return () => listeners.delete(l);
   }, []);
   return state;
@@ -176,6 +180,7 @@ export function useToast() {
   const [t, setT] = useState(toastState);
   useEffect(() => {
     toastListeners.add(setT);
+    setT(toastState);
     return () => toastListeners.delete(setT);
   }, []);
   return t;

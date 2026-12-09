@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './Icon.jsx';
 import { imageURL } from '../lib/db.js';
+import { trimCanvas } from '../lib/images.js';
 import { back } from '../lib/router.js';
 import { CATEGORIES, CAT } from '../lib/catalog.js';
 import { COLOR } from '../lib/colors.js';
-import { BOARD_RATIO, boardColor } from '../lib/outfit.js';
+import { BOARD_RATIO, boardStyle } from '../lib/outfit.js';
 import { useToast, useStore } from '../lib/store.js';
 
 export function useImageURL(id) {
@@ -192,7 +193,7 @@ export function OutfitBoard({ outfit, byId, thumbs = true, class: cls = '', chil
     <div
       ref={(el) => { ref.current = el; if (boardRef) boardRef.current = el; }}
       class={`board ${outfit?.bg === 'noche' ? 'dark' : ''} ${cls}`}
-      style={{ background: boardColor(outfit?.bg), aspectRatio: `1 / ${BOARD_RATIO}` }}
+      style={{ ...boardStyle(outfit?.bg), aspectRatio: `1 / ${BOARD_RATIO}` }}
     >
       {w > 0 && (outfit?.layers || []).map((l, i) => {
         const it = byId[l.itemId];
@@ -218,7 +219,7 @@ export function ItemPicker({ open, onClose, onDone, multi = false, initial = [],
   const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(initial);
-  useEffect(() => { if (open) { setSel(initial); setQ(''); } }, [open]);
+  useLayoutEffect(() => { if (open) { setSel(initial); setQ(''); } }, [open]);
   const items = s.items.filter((i) =>
     (includeWish || i.status !== 'wish') &&
     (!onlyCats || onlyCats.includes(i.category)) &&
@@ -254,4 +255,22 @@ export function Progress({ value }) {
 
 export function Spinner({ size = 22 }) {
   return <span class="spinner" style={{ width: size, height: size }} />;
+}
+
+// Muestra un canvas como imagen (vista previa ligera)
+export function CanvasImg({ c: src, max = 640, class: cls = '', trim = true }) {
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    if (!src) return;
+    let u = null, alive = true;
+    const c = trim ? trimCanvas(src, 0.02) : src;
+    const s = Math.min(1, max / Math.max(c.width, c.height));
+    const p = document.createElement('canvas');
+    p.width = Math.max(1, Math.round(c.width * s));
+    p.height = Math.max(1, Math.round(c.height * s));
+    p.getContext('2d').drawImage(c, 0, 0, p.width, p.height);
+    p.toBlob((b) => { if (alive && b) { u = URL.createObjectURL(b); setUrl(u); } }, 'image/png');
+    return () => { alive = false; if (u) URL.revokeObjectURL(u); };
+  }, [src]);
+  return url ? <img class={`cutout ${cls}`} src={url} alt="" draggable={false} /> : <Spinner />;
 }

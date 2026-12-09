@@ -45,7 +45,7 @@ const ADJ = {
   lila: ['lila', 'lila'], morado: ['morado', 'morada'], dorado: ['dorado', 'dorada'], plateado: ['plateado', 'plateada'],
   estampado: ['estampado', 'estampada'],
 };
-const FEMININE = /^(camiseta|blusa|camisa|sudadera|falda|chaqueta|cazadora|blazer|gabardina|bandolera|mochila|cartera|riñonera|pulsera|gorra|bufanda|americana|rebeca|parka|bota|sandalia|zapatilla|bailarina|alpargata|gafas|leggings)/i;
+const FEMININE = /^(prenda|camiseta|blusa|camisa|sudadera|falda|chaqueta|cazadora|blazer|gabardina|bandolera|mochila|cartera|riñonera|pulsera|gorra|bufanda|americana|rebeca|parka|bota|sandalia|zapatilla|bailarina|alpargata|gafas|leggings)/i;
 const PLURAL = /(s)$/i;
 export function autoName(type, colorKey) {
   if (!type) return '';

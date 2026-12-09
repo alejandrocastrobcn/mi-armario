@@ -1,4 +1,5 @@
 import { render } from 'preact';
+import './lib/px.js';
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/dm-sans';
 import './styles.css';

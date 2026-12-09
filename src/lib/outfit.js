@@ -12,6 +12,11 @@ export const BOARD_BGS = [
   { key: 'rosa', label: 'Rosa palo', color: '#f0dcd5' },
   { key: 'noche', label: 'Noche', color: '#2b2723' },
 ];
+// Fondo del tablero: color liso con un brillo suave arriba (como luz de ventana)
+export const boardStyle = (bg) => ({
+  backgroundColor: boardColor(bg),
+  backgroundImage: `radial-gradient(90% 70% at 45% 30%, rgba(255, 255, 255, ${bg === 'noche' ? 0.06 : 0.38}), transparent 70%)`,
+});
 export const boardColor = (key) => (BOARD_BGS.find((b) => b.key === key) || BOARD_BGS[0]).color;
 
 export const outfitItemIds = (o) => [...new Set((o?.layers || []).map((l) => l.itemId))];
@@ -46,8 +51,8 @@ export function generateOutfit(items, opts = {}) {
   for (let n = 0; n < 80; n++) {
     const s = {};
     let useDress;
-    if (locked.dress) useDress = true;
-    else if (locked.top || locked.bottom) useDress = false;
+    if (locked.dress || (opts.base === 'dress' && canDress)) useDress = true;
+    else if (locked.top || locked.bottom || (opts.base === 'separates' && canSeparates)) useDress = false;
     else if (canDress && canSeparates) useDress = Math.random() < Math.min(0.45, P.dress.length / (P.dress.length + Math.min(P.top.length, P.bottom.length)) + 0.1);
     else useDress = !!canDress;
 
